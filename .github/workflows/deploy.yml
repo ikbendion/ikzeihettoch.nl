@@ -1,0 +1,63 @@
+name: Site bouwen en publiceren
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * *" # elke dag rond 05:17 Nederlandse tijd: verse GIF-lijst
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: GIF-lijst ophalen bij GIPHY
+        env:
+          GIPHY_KEY: ${{ secrets.GIPHY_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html _site/
+          if [ -z "${GIPHY_KEY:-}" ]; then
+            echo "::warning::Geen GIPHY_KEY-secret gevonden. De site toont de emoji-meme."
+            echo "[]" > _site/gifs.json
+            exit 0
+          fi
+          for offset in 0 50; do
+            curl -fsS --get "https://api.giphy.com/v1/gifs/search" \
+              --data-urlencode "api_key=${GIPHY_KEY}" \
+              --data-urlencode "q=i told you so" \
+              --data-urlencode "limit=50" \
+              --data-urlencode "offset=${offset}" \
+              --data-urlencode "rating=pg-13" \
+              --data-urlencode "lang=en" \
+              -o "giphy-${offset}.json"
+          done
+          jq -s '[.[].data[]
+                  | {url: (.images.fixed_height.url // .images.downsized.url), title: (.title // "")}
+                  | select(.url != null and (.url | startswith("https://")))]
+                 | unique_by(.url)' giphy-*.json > _site/gifs.json
+          echo "$(jq length _site/gifs.json) GIF's in de lijst"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

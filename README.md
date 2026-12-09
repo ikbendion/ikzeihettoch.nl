@@ -2,14 +2,18 @@
 
 Voor als je gelijk had. Eén pagina: een willekeurige "I told you so"-GIF (via GIPHY) met slechte achtergrondmuziek. Tik voor een nieuwe GIF.
 
-## GIF's aanzetten
+## Hoe het werkt
 
-1. Maak een gratis key op [developers.giphy.com](https://developers.giphy.com/) (Create an App → API).
-2. Plak hem in `index.html` bij `const GIPHY_KEY = "";`.
-3. Commit. GitHub Pages zet het binnen een minuut live.
+- `.github/workflows/deploy.yml` haalt elke dag (en bij elke push) een lijst met GIF's op bij GIPHY en publiceert de site met die lijst als `gifs.json`.
+- De GIPHY-key staat alleen als repository-secret `GIPHY_KEY`. Hij komt nooit in de code of op de site.
+- Zonder key of lijst toont de pagina een gefrituurde 😏-meme.
 
-Zonder key toont de pagina een gefrituurde 😏-meme.
+## Key instellen of vervangen
+
+1. Settings → Secrets and variables → Actions → New repository secret
+2. Naam `GIPHY_KEY`, waarde: je key van [developers.giphy.com](https://developers.giphy.com/)
+3. Actions → "Site bouwen en publiceren" → Run workflow
 
 ## Hosting
 
-GitHub Pages vanaf `main`, map `/`. Het domein staat in `CNAME`.
+GitHub Pages met bron "GitHub Actions". Het domein ikzeihettoch.nl staat ingesteld bij Settings → Pages.
