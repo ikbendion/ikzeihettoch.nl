@@ -2,214 +2,223 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ikzeihettoch.nl</title>
-<meta name="claude:search" content="A deliberately crappy Dutch 'I told you so' page that shows random 'I told you so' reaction GIFs from GIPHY full-screen; tap for another one, with a cheap looping kazoo version of the playground taunt as background music. The GIF list is refreshed daily by a build step; without it the page falls back to a pixelated, deep-fried smirking emoji meme captioned 'Ik zei het toch'. Also a random reaction GIF page or gloat page.">
-<meta name="description" content="Ik zei het toch.">
-<meta name="theme-color" content="#000000">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Comic+Neue:wght@700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=%F0%9F%98%8F%F0%9F%92%AF%F0%9F%91%8C%F0%9F%94%A5%F0%9F%98%82&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ik zei het toch.</title>
+<meta name="description" content="Een willekeurige 'told you so'-GIF voor als je gelijk had.">
+<meta name="theme-color" content="#ff6a13">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ik zei het toch.">
+<meta property="og:description" content="Voor als je gelijk had.">
+<meta property="og:image" content="https://ikzeihettoch.nl/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff6a13'/%3E%3Cpath d='M14 11h36a7 7 0 0 1 7 7v19a7 7 0 0 1-7 7H31l-13 10 3-10h-7a7 7 0 0 1-7-7V18a7 7 0 0 1 7-7z'/%3E%3Cpath d='M32 18v13' stroke='%23ff6a13' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='38' r='3.6' fill='%23ff6a13'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* VOICE   deliberately crappy, as asked: a low-res meme and bad background music
-   IDEA    a random reaction GIF on a black screen plus a ringtone-grade MIDI loop
-   PICTURE a random 'I told you so' GIF from GIPHY, upscaled and chunky; fallback: a deep-fried smirking emoji meme
-   COLOUR  black around whatever the GIF is
-   TYPE    Impact (Anton fallback) inside the fallback picture, Comic Sans for the UI lines
-   LAYOUT  the GIF fills the screen; hint top left, GIPHY credit top right, music button at the bottom */
+/* Idee: een oranje tribune-affiche. Eén schreeuw in Anton, de GIF in een zwart kader als het grote scherm.
+   Kleuren: oranje #ff6a13, zwart, papier #fff8ee, bruin #3d1803 voor kleine tekst.
+   Lettertypes staan op de site zelf (geen Google Fonts). */
+@font-face{font-family:"Anton";src:url(fonts/anton-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Barlow";src:url(fonts/barlow-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--or:#ff6a13;--paper:#fff8ee;--brown:#3d1803;--shout:"Anton",Impact,"Arial Narrow Bold",sans-serif;--ui:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--gut:max(16px,3vw,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+*{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{height:100%;margin:0;background:#000;color:#ff0}
-body{display:flex;flex-direction:column;overflow:hidden}
-#pic{display:block;flex:1 1 0;min-height:0;width:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-.cs{font-family:"Comic Sans MS","Comic Neue",cursive;font-weight:700;text-shadow:2px 2px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;cursor:pointer}
-#go{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-height:44px;padding:6px 14px;border:0;background:none;color:#ff0;font-size:clamp(18px,4.6vw,26px);line-height:1.1;white-space:nowrap}
-#go[aria-pressed="false"]{animation:blink 1s step-end infinite}
-#go[aria-pressed="true"]{font-size:16px;color:#fff}
-#gif{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;image-rendering:pixelated}
-.top{position:fixed;top:max(8px,env(safe-area-inset-top,0px));margin:0;padding:6px 10px;color:#fff;font-size:15px;line-height:1.2}
-#hint{left:0}
-#credit{right:0;color:#fff;text-decoration:underline}
-#credit:focus-visible,#go:focus-visible{outline:3px dashed #ff0;outline-offset:2px}
-@keyframes blink{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+html{background:var(--or)}
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--or);color:#000;font:600 16px/1.45 var(--ui);overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid #000;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(100% - 2 * var(--gut),1760px);margin:0 auto;padding-top:max(14px,env(safe-area-inset-top,0px))}
+.brand{font:400 22px/1 var(--shout);color:#000;text-decoration:none}
+.sound{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:3px solid #000;border-radius:99px;background:var(--paper);box-shadow:0 3px 0 #000;font-size:16px;font-weight:700}
+.sound:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.sound svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sound[aria-pressed="true"]{background:#000;color:var(--paper)}
+.sound[aria-pressed="true"] .s-off,.sound[aria-pressed="false"] .s-on{display:none}
+
+.wrap{flex:1;display:flex;flex-direction:column;gap:18px;width:min(100% - 2 * var(--gut),1760px);margin:0 auto;padding:12px 0 max(22px,env(safe-area-inset-bottom,0px));container-type:inline-size}
+/* "IK ZEI HET" vult precies de breedte van het scherm */
+.shout{margin:0;font:400 min(150px,calc((100vw - 2 * var(--gut)) * .2754))/.9 var(--shout);font-size:min(150px,27.3cqw);text-transform:uppercase;white-space:nowrap}
+/* De vrije ruimte; het kader krijgt de vorm van de GIF en wordt zo groot als past */
+.slot{flex:1 1 0;min-height:160px;container-type:size;display:grid;place-items:center}
+.stage{--ar:1.3333;position:relative;isolation:isolate;width:100%;width:min(100cqw,calc(100cqh * var(--ar)));aspect-ratio:var(--ar);margin:0;border:4px solid #000;border-radius:18px;background:#000;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.clip{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0}
+.clip.on{opacity:1;z-index:1}
+.note{position:absolute;z-index:2;right:12px;bottom:12px;margin:0;padding:5px 11px;border-radius:99px;background:rgba(0,0,0,.7);color:var(--paper);font-size:14px;line-height:1.2}
+.empty{position:absolute;z-index:2;inset:0;display:grid;place-items:center;align-content:center;gap:8px;padding:24px;color:var(--paper);text-align:center}
+.empty b{font:400 clamp(40px,8vw,64px)/1 var(--shout);text-transform:uppercase}
+.empty p{margin:0;max-width:30ch}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,10px);min-height:60px;padding:8px clamp(8px,3vw,14px);white-space:nowrap;border:3px solid #000;border-radius:16px;background:var(--paper);box-shadow:0 5px 0 #000;font-size:clamp(16px,4.6vw,19px);font-weight:700;line-height:1.1;transition:transform .06s,box-shadow .06s}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 #000}
+.btn svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.btn.pri{background:#000;color:var(--paper)}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;margin:0;font-size:15px;color:var(--brown)}
+.meta a{color:#000}
+.k-touch{display:none}
+@media (hover:none){.k-touch{display:inline}.k-key{display:none}}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:5;width:max-content;max-width:min(92vw,440px);margin:0;padding:12px 18px;border-radius:14px;background:#000;color:var(--paper);text-align:center;transform:translateX(-50%);animation:up .25s ease-out}
+@keyframes up{from{opacity:0;transform:translate(-50%,10px)}}
+
+@media (min-width:980px){
+.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:1fr auto auto auto 1fr;grid-template-areas:". slot" "shout slot" "actions slot" "meta slot" ". slot";column-gap:56px;row-gap:0;padding-top:24px}
+.shout{grid-area:shout;font-size:calc((min(100vw - 2 * var(--gut), 1760px) - 56px) * .1135);font-size:calc((100cqw - 56px) * .1135)}
+.slot{grid-area:slot;min-height:0}
+.actions{grid-area:actions;margin-top:34px}
+.meta{grid-area:meta;margin-top:20px;flex-direction:column}
+}
 </style>
 </head>
 <body>
-<canvas id="pic" role="img" aria-label="Pixelige, overbelichte meme: een grijnzende smiley met gloeiende rode laserogen, met de tekst Ik zei het toch."></canvas>
-<img id="gif" alt="" hidden>
-<p class="top cs" id="hint" hidden>tik voor een nieuwe gif</p>
-<a class="top cs" id="credit" href="https://giphy.com/" target="_blank" rel="noopener" hidden>Powered by GIPHY</a>
-<button class="cs" id="go" type="button" aria-pressed="false">▶ klik hier voor muziek</button>
+<header class="top">
+  <a class="brand" href="./">ikzeihettoch.nl</a>
+  <button class="sound" id="music" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="s-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="s-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>Muziek</button>
+</header>
+
+<main class="wrap">
+  <h1 class="shout">Ik zei het<br>toch.</h1>
+  <div class="slot">
+    <figure class="stage" id="stage" aria-label="Willekeurige reactie-GIF">
+      <video class="clip" id="v0" muted loop playsinline preload="auto"></video>
+      <video class="clip" id="v1" muted loop playsinline preload="auto"></video>
+      <p class="note" id="note">Laden…</p>
+      <div class="empty" id="empty" hidden><b>Geen GIF's</b><p>De lijst met GIF's laadt nu niet. Ververs de pagina over een minuut.</p></div>
+    </figure>
+  </div>
+  <div class="actions">
+    <button class="btn pri" id="next" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>Nog een</button>
+    <button class="btn" id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Stuur deze</button>
+  </div>
+  <p class="meta"><span><span class="k-touch">Tik op de GIF voor een nieuwe.</span><span class="k-key">Klik op de GIF of druk op spatie voor een nieuwe.</span></span><a href="https://giphy.com/" target="_blank" rel="noopener">Powered by GIPHY</a></p>
+</main>
+<p class="toast" id="toast" role="status" hidden></p>
+
 <script>
 "use strict";
 {
-// gifs.json wordt elke dag gemaakt door .github/workflows/deploy.yml, met de GIPHY_KEY-secret.
-// De key komt dus nooit op deze pagina. Zonder gifs.json toont de pagina de emoji-meme.
-const GIF_LIST = "gifs.json";
+const $ = s => document.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stage = $("#stage"), note = $("#note"), vids = [$("#v0"), $("#v1")];
+// Het kader krijgt de verhouding van de GIF, dus geen zwarte balken.
+const fit = (v, it) => {
+  let w = v.videoWidth, h = v.videoHeight;
+  if (!(w > 0 && h > 0) && it) { w = it.w; h = it.h; }
+  if (w > 0 && h > 0) stage.style.setProperty("--ar", Math.min(2.4, Math.max(0.5, w / h)).toFixed(4));
+};
+vids.forEach(v => {
+  v.muted = true; v.defaultMuted = true; v.playsInline = true; if (reduce) v.controls = true;
+  v.addEventListener("loadedmetadata", () => { if (v.classList.contains("on")) fit(v); });
+  // Laadt de alvast klaargezette volgende GIF niet? Dan meteen een andere klaarzetten.
+  v.addEventListener("error", () => {
+    if (!queued || v.dataset.id !== queued.id || v.classList.contains("on")) return;
+    bad.add(queued.id);
+    queued = pick(current && current.id);
+    if (queued) setSrc(v, queued);
+  });
+});
 
-const pic = document.getElementById("pic"), go = document.getElementById("go"), gif = document.getElementById("gif");
-const FONT = 'Impact, Anton, "Arial Black", sans-serif';
-const EMO = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-const clamp = v => (v < 0 ? 0 : v > 255 ? 255 : v);
+let items = [], order = [], pos = 0, front = 0, current = null, queued = null, token = 0, blocked = false, slowTimer = 0, toastTimer = 0;
 
-const BODY = new Path2D("M76 28H124C152 28 170 46 170 74V94C170 122 152 140 124 140H88L54 164 64 136C44 128 30 114 30 94V74C30 46 48 28 76 28Z");
-const LIMBS = new Path2D("M104 136 98 168M136 136l6 32M34 92Q16 70 19 38M166 92Q184 70 181 38");
-const BAR = new Path2D("M92 66H163");
-const LENS = new Path2D("M96 66H124V72C124 81 118 86 110 86S96 81 96 72ZM132 66H160V72C160 81 154 86 146 86S132 81 132 72Z");
-const GRIN = new Path2D("M110 102Q132 130 156 100Z");
-const TEETH = new Path2D("M114 104.5Q133 110 152 102.5");
-
-const laser = (g, x, y, r) => {
-  const gr = g.createRadialGradient(x, y, 0, x, y, r);
-  gr.addColorStop(0, "#fff"); gr.addColorStop(0.3, "#ff2000"); gr.addColorStop(1, "rgba(255,0,0,0)");
-  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-  g.fillStyle = "rgba(255,245,230,.85)"; g.fillRect(x - r * 2.4, y - r * 0.07, r * 4.8, r * 0.14);
-};
-const drawGuy = (g, cx, cy, k) => {
-  g.save(); g.translate(cx - 100 * k, cy - 95 * k); g.scale(k, k);
-  g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#000";
-  g.lineWidth = 8; g.stroke(LIMBS);
-  g.fillStyle = "#000";
-  [[93, 172], [148, 172]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 15, 7.5, 0, 0, Math.PI * 2); g.fill(); });
-  [[18, 22], [182, 22]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 16, 0, Math.PI * 2); g.fillStyle = "#1c3fff"; g.fill(); g.lineWidth = 5; g.stroke(); });
-  g.fillStyle = "#fff8ee"; g.fill(BODY); g.lineWidth = 6; g.stroke(BODY);
-  g.stroke(BAR); g.fillStyle = "#000"; g.fill(LENS); g.fill(GRIN);
-  g.strokeStyle = "#fff"; g.lineWidth = 4; g.stroke(TEETH);
-  g.restore();
-  [[110, 76], [146, 76]].forEach(([x, y]) => laser(g, cx + (x - 100) * k, cy + (y - 95) * k, 15 * k));
-};
-
-const emojiOK = () => {
-  try {
-    const c = document.createElement("canvas"); c.width = c.height = 32;
-    const g = c.getContext("2d", { willReadFrequently: true });
-    g.font = "26px " + EMO; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("😏", 16, 17);
-    const d = g.getImageData(0, 0, 32, 32).data;
-    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] > 150 && d[i + 2] < 120) return true;
-    return false;
-  } catch (e) { return false; }
-};
-const emoji = (g, ch, x, y, size, rot) => {
-  g.save(); g.translate(x, y); g.rotate(rot || 0);
-  g.font = size + "px " + EMO; g.textAlign = "center"; g.textBaseline = "alphabetic";
-  const m = g.measureText(ch), asc = m.actualBoundingBoxAscent || size * 0.8, desc = m.actualBoundingBoxDescent || size * 0.1;
-  g.fillText(ch, 0, (asc - desc) / 2);
-  g.restore();
-};
-const drawSmirk = (g, cx, cy, S) => {
-  emoji(g, "😂", cx - S * 0.47, cy - S * 0.42, S * 0.26, -0.3);
-  emoji(g, "😏", cx, cy, S, 0);
-  emoji(g, "💯", cx + S * 0.46, cy - S * 0.4, S * 0.32, 0.25);
-  emoji(g, "👌", cx - S * 0.46, cy + S * 0.38, S * 0.34, -0.2);
-  emoji(g, "🔥", cx + S * 0.47, cy + S * 0.38, S * 0.3, 0.15);
-  [[0.37, 0.43], [0.64, 0.43]].forEach(([x, y]) => laser(g, cx - S / 2 + S * x, cy - S / 2 + S * y, S * 0.1));
-};
-const meme = (g, text, y, base, W, max) => {
-  let f = max; g.font = f + "px " + FONT;
-  const w = g.measureText(text).width;
-  if (w > W * 0.94) { f = f * W * 0.94 / w; g.font = f + "px " + FONT; }
-  g.textAlign = "center"; g.textBaseline = base; g.lineJoin = "round";
-  g.lineWidth = Math.max(2, f * 0.2); g.strokeStyle = "#000"; g.strokeText(text, W / 2, y);
-  g.fillStyle = "#fff"; g.fillText(text, W / 2, y);
-};
-const fry = (g, W, H, amt) => {
-  const im = g.getImageData(0, 0, W, H), d = im.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const l = 0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2], n = (Math.random() - 0.5) * 46 * amt;
-    d[i] = clamp(((l + (d[i] - l) * (1 + 0.9 * amt)) - 128) * (1 + 0.35 * amt) + 140 + n);
-    d[i + 1] = clamp(((l + (d[i + 1] - l) * (1 + 0.9 * amt)) - 128) * (1 + 0.35 * amt) + 128 + n);
-    d[i + 2] = clamp(((l + (d[i + 2] - l) * (1 + 0.9 * amt)) - 128) * (1 + 0.35 * amt) + 112 + n);
-  }
-  g.putImageData(im, 0, 0);
-};
-const toImage = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
-const crush = async (c, q) => {
-  try { const im = await toImage(c.toDataURL("image/jpeg", q)); c.getContext("2d").drawImage(im, 0, 0); } catch (e) {}
-};
-
-let job = 0;
-const render = async () => {
-  const id = ++job, vw = pic.clientWidth || window.innerWidth || 400, vh = pic.clientHeight || window.innerHeight || 700;
-  const wide = vw > vh, W = wide ? 230 : 150, H = Math.max(80, Math.min(400, Math.round(W * vh / vw)));
-  const c = document.createElement("canvas"); c.width = W; c.height = H;
-  const g = c.getContext("2d", { willReadFrequently: true }), R = Math.max(W, H);
-  const bg = g.createRadialGradient(W / 2, H * 0.5, 1, W / 2, H * 0.5, R * 0.75);
-  bg.addColorStop(0, "#ffe600"); bg.addColorStop(0.4, "#ff6a00"); bg.addColorStop(1, "#b80e00");
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.save(); g.translate(W / 2, H * 0.5); g.fillStyle = "rgba(255,240,80,.38)";
-  for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.beginPath(); g.moveTo(0, 0); g.lineTo(-0.12 * R, -R); g.lineTo(0.12 * R, -R); g.closePath(); g.fill(); }
-  g.restore();
-  if (emojiOK()) drawSmirk(g, W / 2, H * (wide ? 0.58 : 0.5), Math.min(W * 0.62, H * (wide ? 0.64 : 0.6)));
-  else drawGuy(g, W / 2, H * (wide ? 0.52 : 0.5), Math.min(W * 0.9 / 200, H * (wide ? 0.6 : 0.8) / 190));
-  const mf = Math.min(W * 0.21, H * 0.2);
-  if (wide) meme(g, "IK ZEI HET TOCH", H * 0.03, "top", W, mf);
-  else { meme(g, "IK ZEI HET", H * 0.03, "top", W, mf); meme(g, "TOCH", H * 0.885, "bottom", W, mf * 1.2); }
-  fry(g, W, H, 0.85);
-  await crush(c, 0.3);
-  fry(g, W, H, 0.3);
-  await crush(c, 0.18);
-  if (id !== job) return;
-  pic.width = W; pic.height = H;
-  pic.getContext("2d").drawImage(c, 0, 0);
-};
-
-let pool = [], order = [], pos = 0, gifMode = false, pre = null, busy = false;
-const shufflePool = () => {
-  order = pool.map((_, i) => i);
+const say = msg => { note.textContent = msg || ""; note.hidden = !msg; };
+const toast = msg => { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3200); };
+const shuffle = () => {
+  order = items.map((_, i) => i);
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
   pos = 0;
 };
-const nextItem = () => { if (pos >= order.length) shufflePool(); return pool[order[pos++]]; };
-const preload = it => { const im = new Image(); im.src = it.url; };
-const showGif = it => new Promise(res => {
-  gif.onload = () => res(true); gif.onerror = () => res(false);
-  gif.alt = it.title ? "GIF: " + it.title : "Een ‘I told you so’-GIF";
-  gif.src = it.url;
-});
-const nextGif = async () => {
-  if (!gifMode || busy) return;
-  busy = true;
-  const it = pre || nextItem(); pre = nextItem(); preload(pre);
-  await showGif(it);
-  busy = false;
-};
-const loadGifs = async () => {
-  try {
-    const r = await fetch(GIF_LIST, { cache: "no-cache" });
-    if (!r.ok) throw new Error("gifs.json " + r.status);
-    const j = await r.json();
-    pool = (Array.isArray(j) ? j : []).map(d => (
-      d && typeof d.url === "string" && d.url.indexOf("https://") === 0 ? { url: d.url, title: String(d.title || "") } : null
-    )).filter(Boolean);
-    if (!pool.length) return;
-    shufflePool();
-    if (!(await showGif(nextItem()))) return;
-    gifMode = true; gif.hidden = false; pic.hidden = true;
-    document.getElementById("hint").hidden = false; document.getElementById("credit").hidden = false;
-    pre = nextItem(); preload(pre);
-  } catch (e) { /* geen GIFs: de emoji-meme blijft staan */ }
+const bad = new Set(); // GIF's die niet laden, worden overgeslagen
+const pick = avoid => {
+  let spare = null;
+  for (let n = 0; n < items.length * 2 + 2; n++) {
+    if (pos >= order.length) shuffle();
+    const it = items[order[pos++]];
+    if (bad.has(it.id)) continue;
+    if (it.id !== avoid) return it;
+    spare = it;
+  }
+  return spare;
 };
 
-render();
-loadGifs();
-if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("20px Anton"), document.fonts.load('20px "Noto Color Emoji"', "😏💯👌🔥😂")]).then(render, render);
-let rt = 0;
-window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 200); });
+// Twee video's op elkaar: de zichtbare speelt, de andere laadt alvast de volgende.
+const setSrc = (v, it) => {
+  if (v.dataset.id === it.id) return;
+  v.dataset.id = it.id;
+  v.setAttribute("aria-label", it.title ? "GIF: " + it.title : "Reactie-GIF");
+  if (it.still) v.poster = it.still; else v.removeAttribute("poster");
+  v.src = it.mp4;
+  v.load();
+};
+const swap = (v, it) => {
+  const old = vids[front];
+  if (old !== v) { old.classList.remove("on"); old.pause(); }
+  v.classList.add("on");
+  fit(v, it);
+  front = vids.indexOf(v); current = it;
+  clearTimeout(slowTimer); say("");
+  try { history.replaceState(null, "", "#" + it.id); } catch (e) {}
+  queued = pick(it.id);
+  if (queued && queued.id !== it.id) setSrc(vids[1 - front], queued); else queued = null;
+};
+const show = (it, tries = 0) => {
+  const my = ++token, v = vids[1 - front];
+  setSrc(v, it);
+  try { v.currentTime = 0; } catch (e) {}
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => { if (my === token) say("Laden…"); }, 300);
+  if (!current || reduce) { v.classList.add("on"); fit(v, it); } // eerste keer: toon het stilstaande plaatje tijdens het laden
+  if (reduce) { swap(v, it); return; }
+  let done = false;
+  const fail = () => {
+    if (done || my !== token) return;
+    done = true; clearTimeout(timer); bad.add(it.id);
+    const alt = pick(current && current.id);
+    if (tries < 4 && alt) show(alt, tries + 1);
+    else { clearTimeout(slowTimer); say("Laden lukt niet. Tik op Nog een."); }
+  };
+  const timer = setTimeout(fail, 12000);
+  let p;
+  try { p = v.play(); } catch (e) { p = Promise.reject(e); }
+  Promise.resolve(p).then(() => {
+    if (done || my !== token) return;
+    done = true; clearTimeout(timer); blocked = false; swap(v, it);
+  }, e => {
+    if (done || my !== token) return;
+    if (e && e.name === "NotAllowedError") { // bijv. iPhone in energiebesparingsmodus
+      done = true; clearTimeout(timer); blocked = true; swap(v, it); say("Tik om af te spelen"); return;
+    }
+    if (e && e.name === "AbortError") return;
+    fail();
+  });
+};
+const next = () => {
+  if (!items.length) return;
+  const it = queued && !bad.has(queued.id) ? queued : pick(current && current.id);
+  queued = null;
+  if (it) show(it);
+};
 
-const BPM = 112, E8 = 60 / BPM / 2;
-const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-const BARS = [
-  [[67, 2], [64, 1], [69, 1], [67, 2], [64, 2]],
-  [[67, 2], [64, 1], [69, 1], [67, 2], [64, 2]],
-  [[67, 1], [67, 1], [64, 1], [69, 1], [67, 1], [67, 1], [64, 2]],
-  [[72, 1], [71, 1], [69, 1], [67, 1], [64, 1], [62, 1], [60, 2]]
-];
-const MEL = [];
-BARS.forEach(bar => bar.forEach(([m, len]) => { MEL.push([m, len]); for (let i = 1; i < len; i++) MEL.push(null); }));
+const share = async () => {
+  if (!current) return;
+  const url = location.origin + location.pathname + "#" + current.id;
+  if (navigator.share) {
+    try { await navigator.share({ title: "Ik zei het toch.", text: "Ik zei het toch.", url }); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(url); toast("Link gekopieerd. Plak 'm in de groepsapp."); }
+  catch (e) { toast(url); }
+};
+
+// Slechte achtergrondmuziek: een kazoo-versie van het "na-na-na-na-na"-pestdeuntje.
+// Start bij de eerste tik op de GIF of Nog een, tenzij je de knop Muziek al hebt gebruikt.
+const BPM = 112, E8 = 60 / BPM / 2, hz = m => 440 * Math.pow(2, (m - 69) / 12);
+const BARS = [[[67, 2], [64, 1], [69, 1], [67, 2], [64, 2]], [[67, 2], [64, 1], [69, 1], [67, 2], [64, 2]], [[67, 1], [67, 1], [64, 1], [69, 1], [67, 1], [67, 1], [64, 2]], [[72, 1], [71, 1], [69, 1], [67, 1], [64, 1], [62, 1], [60, 2]]];
+const MEL = []; BARS.forEach(bar => bar.forEach(([m, len]) => { MEL.push([m, len]); for (let i = 1; i < len; i++) MEL.push(null); }));
 const BASS = [36, 43, 36, 43, 36, 43, 36, 43, 36, 43, 36, 43, 41, 48, 43, 50];
-let ac = null, bus = null, noiseBuf = null, playing = false, nextT = 0, step = 0, timer = 0, wasPlaying = false;
-
+let ac = null, bus = null, noiseBuf = null, playing = false, musicTouched = false, nextT = 0, step = 0;
 const env = (t, peak, d) => { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.012); g.gain.setValueAtTime(peak, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d); g.connect(bus); return g; };
 const kazoo = (m, t, d) => {
   const o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), bp = ac.createBiquadFilter();
@@ -217,65 +226,68 @@ const kazoo = (m, t, d) => {
   o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = 22 + (Math.random() - 0.5) * 34;
   lfo.frequency.value = 5.5; lg.gain.value = 28; lfo.connect(lg); lg.connect(o.detune);
   bp.type = "bandpass"; bp.frequency.value = 1150; bp.Q.value = 1.4;
-  o.connect(bp); bp.connect(env(t, 0.55, d));
-  o.start(t); lfo.start(t); o.stop(t + d + 0.05); lfo.stop(t + d + 0.05);
+  o.connect(bp); bp.connect(env(t, 0.55, d)); o.start(t); lfo.start(t); o.stop(t + d + 0.05); lfo.stop(t + d + 0.05);
 };
-const bass = (m, t, d) => {
-  const o = ac.createOscillator(), lp = ac.createBiquadFilter();
-  o.type = "square"; o.frequency.value = hz(m); lp.type = "lowpass"; lp.frequency.value = 520;
-  o.connect(lp); lp.connect(env(t, 0.22, d)); o.start(t); o.stop(t + d + 0.05);
-};
-const noise = (t, d, f, type, v) => {
-  const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
-  s.buffer = noiseBuf; fl.type = type; fl.frequency.value = f;
-  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  s.connect(fl); fl.connect(g); g.connect(bus); s.start(t); s.stop(t + d + 0.02);
-};
+const bass = (m, t, d) => { const o = ac.createOscillator(), lp = ac.createBiquadFilter(); o.type = "square"; o.frequency.value = hz(m); lp.type = "lowpass"; lp.frequency.value = 520; o.connect(lp); lp.connect(env(t, 0.22, d)); o.start(t); o.stop(t + d + 0.05); };
+const noise = (t, d, f, v) => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; fl.type = "highpass"; fl.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(fl); fl.connect(g); g.connect(bus); s.start(t); s.stop(t + d + 0.02); };
 const kick = t => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12); g.gain.setValueAtTime(0.8, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.18); };
-const playStep = (s, t) => {
-  const n = MEL[s];
-  if (n) kazoo(n[0], t, n[1] * E8 * 0.92);
-  if (s % 2 === 0) bass(BASS[s / 2], t, E8 * 1.7);
-  if (s % 4 === 0) kick(t);
-  if (s % 4 === 2) noise(t, 0.11, 1600, "highpass", 0.32);
-  noise(t, 0.035, 7000, "highpass", 0.07);
-};
+const playStep = (s, t) => { const n = MEL[s]; if (n) kazoo(n[0], t, n[1] * E8 * 0.92); if (s % 2 === 0) bass(BASS[s / 2], t, E8 * 1.7); if (s % 4 === 0) kick(t); if (s % 4 === 2) noise(t, 0.11, 1600, 0.32); noise(t, 0.035, 7000, 0.07); };
 const sched = () => { while (nextT < ac.currentTime + 0.25) { playStep(step, nextT); nextT += E8; step = (step + 1) % MEL.length; } };
-const start = () => {
-  const A = window.AudioContext || window.webkitAudioContext;
-  if (!A) throw new Error("no audio");
+const startMusic = () => {
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) throw new Error("geen audio");
   ac = new A();
-  const shaper = ac.createWaveShaper(), lp = ac.createBiquadFilter(), master = ac.createGain();
-  const curve = new Float32Array(1024);
-  for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; curve[i] = Math.tanh(2.6 * x); }
-  shaper.curve = curve; lp.type = "lowpass"; lp.frequency.value = 2400; master.gain.value = 0.42;
+  const shaper = ac.createWaveShaper(), lp = ac.createBiquadFilter(), master = ac.createGain(), curve = new Float32Array(1024);
+  for (let i = 0; i < 1024; i++) curve[i] = Math.tanh(2.6 * (i / 511.5 - 1));
+  shaper.curve = curve; lp.type = "lowpass"; lp.frequency.value = 2400; master.gain.value = 0.4;
   bus = ac.createGain(); bus.connect(shaper); shaper.connect(lp); lp.connect(master); master.connect(ac.destination);
   noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.5), ac.sampleRate);
   const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
-  nextT = ac.currentTime + 0.08; step = 0; timer = setInterval(sched, 40);
+  nextT = ac.currentTime + 0.08; step = 0; setInterval(sched, 40);
 };
-const paint = () => {
-  go.setAttribute("aria-pressed", String(playing));
-  go.textContent = playing ? "■ stop die muziek" : "▶ klik hier voor muziek";
-};
-const toggle = async () => {
+const setMusic = async on => {
+  playing = on;
+  $("#music").setAttribute("aria-pressed", String(on));
   try {
-    if (!ac) start();
-    if (playing) { await ac.suspend(); playing = false; } else { await ac.resume(); playing = ac.state === "running"; }
-  } catch (err) { go.textContent = "geen geluid hier, sorry"; return; }
-  paint();
+    if (!ac) startMusic();
+    if (on) await ac.resume(); else await ac.suspend();
+  } catch (e) {
+    if (on) { playing = false; $("#music").setAttribute("aria-pressed", "false"); toast("Geluid werkt niet in deze browser."); }
+  }
 };
-go.addEventListener("click", toggle);
-document.addEventListener("click", e => {
-  if (e.target instanceof Element && e.target.closest("#go, #credit")) return;
-  if (!ac) toggle();
-  if (gifMode) nextGif(); else render();
+const autoMusic = () => { if (!musicTouched) { musicTouched = true; setMusic(true); } };
+
+$("#music").addEventListener("click", () => { musicTouched = true; setMusic(!playing); });
+$("#next").addEventListener("click", () => { autoMusic(); next(); });
+$("#share").addEventListener("click", share);
+$("#stage").addEventListener("click", () => {
+  if (reduce || !items.length) return;
+  autoMusic();
+  const v = vids[front];
+  if (blocked && v.paused) { const p = v.play(); if (p && p.then) p.then(() => { blocked = false; say(""); }, () => {}); return; }
+  next();
 });
-document.addEventListener("visibilitychange", () => {
-  if (!ac) return;
-  if (document.hidden) { wasPlaying = playing; if (playing) { ac.suspend(); playing = false; paint(); } }
-  else if (wasPlaying) { ac.resume().then(() => { playing = ac.state === "running"; paint(); }); }
+document.addEventListener("keydown", e => {
+  if (e.target instanceof Element && e.target.closest("button,a,input,textarea,video")) return;
+  if (e.key === " " || e.key === "ArrowRight") { e.preventDefault(); autoMusic(); next(); }
 });
+document.addEventListener("visibilitychange", () => { if (ac && playing) { if (document.hidden) ac.suspend(); else ac.resume(); } });
+
+const start = async () => {
+  try {
+    const r = await fetch("gifs.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    const list = await r.json();
+    const https = s => typeof s === "string" && s.indexOf("https://") === 0;
+    items = (Array.isArray(list) ? list : []).filter(d => d && typeof d.id === "string" && https(d.mp4))
+      .map(d => ({ id: d.id, mp4: d.mp4, still: https(d.still) ? d.still : "", w: Number(d.w) || 0, h: Number(d.h) || 0, title: String(d.title || "") }));
+  } catch (e) { items = []; }
+  if (!items.length) { say(""); $("#empty").hidden = false; $("#next").disabled = true; $("#share").disabled = true; return; }
+  shuffle();
+  let first = null;
+  try { const id = decodeURIComponent(location.hash.slice(1)); first = items.find(x => x.id === id) || null; } catch (e) {}
+  show(first || pick());
+};
+start();
 }
 </script>
 </body>
