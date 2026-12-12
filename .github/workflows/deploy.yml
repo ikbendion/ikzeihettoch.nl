@@ -31,9 +31,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site
-          cp index.html _site/
+          cp index.html og.png _site/
+          cp -r fonts _site/
           if [ -z "${GIPHY_KEY:-}" ]; then
-            echo "::warning::Geen GIPHY_KEY-secret gevonden. De site toont de emoji-meme."
+            echo "::warning::Geen GIPHY_KEY-secret gevonden. De site toont een melding in plaats van GIF's."
             echo "[]" > _site/gifs.json
             exit 0
           fi
@@ -47,11 +48,29 @@ jobs:
               --data-urlencode "lang=en" \
               -o "giphy-${offset}.json"
           done
-          jq -s '[.[].data[]
-                  | {url: (.images.fixed_height.url // .images.downsized.url), title: (.title // "")}
-                  | select(.url != null and (.url | startswith("https://")))]
-                 | unique_by(.url)' giphy-*.json > _site/gifs.json
-          echo "$(jq length _site/gifs.json) GIF's in de lijst"
+          # Volle kwaliteit: de originele MP4 (scherper en kleiner dan de GIF). Te kleine originelen vallen af.
+          jq -s '
+            def num: (tonumber? // 0);
+            [ .[].data[]
+              | (.images.original // {}) as $o
+              | (.images.original_mp4 // {}) as $m
+              | { id: .id,
+                  mp4: ($o.mp4 // $m.mp4),
+                  still: (.images["480w_still"].url // .images.original_still.url),
+                  w: (($o.width // $m.width // 0) | num),
+                  h: (($o.height // $m.height // 0) | num),
+                  title: (.title // "") }
+              | select((.id | type) == "string" and (.mp4 | type) == "string" and (.mp4 | startswith("https://")))
+              | if ((.still | type) == "string" and (.still | startswith("https://"))) then . else del(.still) end
+            ] | unique_by(.id) as $all
+            | ($all | map(select(.w >= 300))) as $big
+            | (if ($big | length) >= 10 then $big else $all end)' giphy-*.json > _site/gifs.json
+          count=$(jq length _site/gifs.json)
+          echo "${count} GIF's in de lijst"
+          if [ "${count}" -lt 5 ]; then
+            echo "::error::Maar ${count} bruikbare GIF's van GIPHY. De vorige versie van de site blijft online."
+            exit 1
+          fi
 
       - uses: actions/configure-pages@v5
 
