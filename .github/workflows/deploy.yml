@@ -65,7 +65,12 @@ jobs:
             ] | unique_by(.id) as $all
             | ($all | map(select(.w >= 300))) as $big
             | (if ($big | length) >= 10 then $big else $all end)' giphy-*.json > _site/gifs.json
-          echo "$(jq length _site/gifs.json) GIF's in de lijst"
+          count=$(jq length _site/gifs.json)
+          echo "${count} GIF's in de lijst"
+          if [ "${count}" -lt 5 ]; then
+            echo "::error::Maar ${count} bruikbare GIF's van GIPHY. De vorige versie van de site blijft online."
+            exit 1
+          fi
 
       - uses: actions/configure-pages@v5
 
